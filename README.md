@@ -1,6 +1,6 @@
 # 电视直播
 
-一款适用于 **Android TV / 手机** 的电视直播 App。三播放内核可切换、四种直播源格式通吃、支持节目单和回看，播放界面干净清爽。
+一款适用于 **Android TV / 手机** 的电视直播 App。三播放内核可切换、四种直播源格式通吃、支持节目单和回看，播放界面干净清爽。工程为纯 **Kotlin** 实现。
 
 **[⬇️ 下载最新版 APK](https://github.com/qqbn2020/LiveTV/releases/latest/download/LiveTV.apk)** · [全部版本](https://github.com/qqbn2020/LiveTV/releases)
 
@@ -75,12 +75,31 @@
 
 ## 自行构建
 
+工程为纯 **Kotlin** 实现（37 个 `.kt`，无 `.java` 源码）。
+
+| 组件 | 版本 |
+| --- | --- |
+| Kotlin | 2.2.10（`kotlin-android` + `kotlin-stdlib`，`jvmTarget = 17`） |
+| Android Gradle Plugin | 8.6.1 |
+| Gradle / JDK | 8.7 wrapper / JDK 17+ |
+| compileSdk | 34（minSdk 21 / targetSdk 34） |
+
+源码沿用 Java 目录布局，统一放在 `app/src/main/java`（`app/src/test/java` 为 JVM 单测），Kotlin 插件默认已包含该目录，无需额外配置 `sourceSets`。
+
 ```bat
 set JAVA_HOME=C:\path\to\jdk-17
+
+rem 跑单测（CatchupUtil / 模型去重与复制语义）
+gradlew.bat testDebugUnitTest
+
+rem 构建调试包与混淆发布包
+gradlew.bat assembleDebug
 gradlew.bat assembleRelease
 ```
 
 需要 JDK 17 + Android SDK Platform 34（Android Studio 打开也会自动配置）。产物在 `app/build/outputs/apk/release/app-release.apk`（已开启 R8 混淆 + 资源收缩，debug 密钥签名，可直接安装）。
+
+> 构建时可能出现 2～3 条 `R8: An error occurred when parsing kotlin metadata` 警告：AGP 8.6.1 自带的 R8 不认识 Kotlin 2.2 的元数据，仅表示跳过 Kotlin 元数据优化，不影响编译结果、混淆产物与运行。需要彻底消除可把 AGP 升到 8.13+（同步升 Gradle 8.13+）；直接降 Kotlin 到 2.1 及以下不可行，`libs/libmpv-classes.jar` 由 Kotlin 2.2 编译，低版本编译器会直接报元数据版本不兼容。
 
 **自动构建**：仓库自带 `.github/workflows/release.yml`，推送 `v*` 标签即自动跑单测、构建混淆版 APK 并创建 Release 挂载 `LiveTV.apk`；也可在 Actions 页面手动触发。
 
